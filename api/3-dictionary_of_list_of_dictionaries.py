@@ -1,4 +1,3 @@
-
 #!/usr/bin/python3
 """Export TODO lists for all employees to a JSON file."""
 

@@ -1,4 +1,3 @@
-
 #!/usr/bin/python3
 """Gather and display an employee's TODO list progress."""
 
