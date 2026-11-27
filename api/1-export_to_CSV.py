@@ -1,45 +1,29 @@
 #!/usr/bin/python3
-"""Export an employee's TODO list to a CSV file."""
-
+"""Exports an employee's TODO list data to a CSV file named USER_ID.csv."""
 import csv
+import requests
 import sys
-import urllib.request
-import json
-
-
-def get_employee(employee_id):
-    """Fetch employee information from the API."""
-    url = "https://jsonplaceholder.typicode.com/users/{}".format(
-        employee_id
-    )
-    with urllib.request.urlopen(url) as response:
-        return json.loads(response.read().decode("utf-8"))
-
-
-def get_tasks(employee_id):
-    """Fetch all TODO tasks belonging to an employee."""
-    url = "https://jsonplaceholder.typicode.com/todos?userId={}".format(
-        employee_id
-    )
-    with urllib.request.urlopen(url) as response:
-        return json.loads(response.read().decode("utf-8"))
 
 
 if __name__ == "__main__":
-    employee_id = int(sys.argv[1])
+    user_id = sys.argv[1]
+    base_url = "https://jsonplaceholder.typicode.com"
 
-    employee = get_employee(employee_id)
-    tasks = get_tasks(employee_id)
+    user = requests.get("{}/users/{}".format(base_url, user_id)).json()
+    todos = requests.get(
+        "{}/todos".format(base_url), params={"userId": user_id}
+    ).json()
 
-    username = employee.get("username")
+    username = user.get("username")
 
-    with open("{}.csv".format(employee_id), "w") as csv_file:
-        writer = csv.writer(csv_file, quoting=csv.QUOTE_ALL)
-
-        for task in tasks:
+    with open("{}.csv".format(user_id), "w", newline="") as csv_file:
+        writer = csv.writer(
+            csv_file, quoting=csv.QUOTE_ALL, lineterminator="\n"
+        )
+        for task in todos:
             writer.writerow([
-                employee_id,
+                user_id,
                 username,
                 task.get("completed"),
                 task.get("title")
-            ])
+            ])  
